@@ -1698,8 +1698,8 @@ const MILES=[[8,60],[16,100],[24,150],[32,200],[45,300]];
 function medOf(id){if(!SAVE.med[id])SAVE.med[id]={};return SAVE.med[id];}
 function medCount(sv){const M=(sv||SAVE).med||{};let n=0;for(const id in M){if(!LVDEF[id]&&!BOSSES[id]&&!/^[fr][1-5]$/.test(id))continue;for(const k in M[id])if(M[id][k])n++;}return n;}
 function award(id,list){const m=medOf(id),neu=[];for(const k of list)if(!m[k]){m[k]=1;neu.push(k);}return neu;}
-function modeName(){return SAVE.hard?'brasa viva':SAVE.easy?'tranquilo':'normal';}
-function cycleMode(){if(SAVE.hard){SAVE.hard=false;SAVE.easy=true;}else if(SAVE.easy){SAVE.easy=false;}else SAVE.hard=true;persist();}
+function modeName(){return DIFN[SAVE.dif|0];}
+function cycleMode(){setDif((SAVE.dif+1)%((SAVE.difU|0)+1));persist();}
 function star5(g,x,y,r,ri){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?ri:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();}
 function heartPath(g,x,y,s){g.beginPath();g.moveTo(x,y+s*0.9);g.bezierCurveTo(x-s*1.4,y-s*0.1,x-s*0.7,y-s*1.2,x,y-s*0.45);g.bezierCurveTo(x+s*0.7,y-s*1.2,x+s*1.4,y-s*0.1,x,y+s*0.9);g.closePath();}
 function drawMedal(g,x,y,k,got,r){r=r||14;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=got?rg3(g,x,y,r,'#fff4b8','#e8b030','#8a5a10'):'#d4c6a6';g.fill();ink(g,2);
@@ -2250,7 +2250,7 @@ function talkNPC(id){const q=SAVE.q[id]||0,nm=NPCI[id].name;let L=[],after=null;
     else L=['Psiu... obrigada por lembrar o céu de brilhar.'];}
   persist();openDialog(L,nm+(id==='lume'&&!SAVE.beaten.duchess?' (congelada)':''),npcPor(id),after);}
 function talkVovo(){const n=medCount();let L=[],gain=0;
-  if(!SAVE.q.vovo){L.push('Boa noite, pequeno pavio. Eu sou a Vovó Lamparina. Já iluminei muita estrada antes do Sol fraquejar.','Neste mural eu anoto os seus desafios. Cada fase tem 3 medalhas: concluir, pegar todas as brasas e chegar sem levar dano.','Cada guardião também tem 3: vencer, vencer sem beber frascos e vencer na Brasa Viva, o modo mais difícil. Dá para trocar o modo na pausa.','A cada punhado de medalhas eu te dou um presentinho em brasas. Volte sempre para me mostrar!');SAVE.q.vovo=1;}
+  if(!SAVE.q.vovo){L.push('Boa noite, pequeno pavio. Eu sou a Vovó Lamparina. Já iluminei muita estrada antes do Sol fraquejar.','Neste mural eu anoto os seus desafios. Cada fase tem 3 medalhas: concluir, pegar todas as brasas e chegar sem levar dano.','Cada guardião também tem 3: vencer, vencer sem beber frascos e vencer na Brasa Viva, sem pedir ajuda.','A cada punhado de medalhas eu te dou um presentinho em brasas. Volte sempre para me mostrar!');SAVE.q.vovo=1;}
   let gl=0;while(SAVE.miles<MILES.length&&n>=MILES[SAVE.miles][0]){gain+=MILES[SAVE.miles][1];SAVE.miles++;gl++;}
   if(gain){L.push('Olha só, '+n+' medalhas! Tome '+gain+' brasas e '+gl+(gl>1?' Lascas':' Lasca')+' de Estrela, você mereceu.');SAVE.brasas+=gain;giveLascas(gl);sfx('coin');}
   else if(L.length===0){const nx=MILES[SAVE.miles];L.push(nx?('Você tem '+n+' de 45 medalhas. Quando chegar a '+nx[0]+', eu te dou mais '+nx[1]+' brasas.'):'Todas as 45 medalhas! Você é Mestre da Chama, querido.');
@@ -2269,7 +2269,7 @@ function drawHeroMenu(g){const h=HEROES[menu.h];g.fillStyle='rgba(10,6,3,0.6)';g
   st.forEach(([l,v],i)=>{const y=212+i*24;text(g,l,420,y,14,{font:UIF,weight:'700',align:'left',stroke:false,color:INK});rr(g,560,y-6,200,12,6);g.fillStyle='#d8c8a4';g.fill();rr(g,560,y-6,Math.max(10,200*clamp(v,0,1)),12,6);g.fillStyle='#e8892e';g.fill();rr(g,560,y-6,200,12,6);ink(g,2);});
   drawMenuButtons(g);}
 function drawChal(g){g.fillStyle='rgba(10,6,3,0.6)';g.fillRect(0,0,W,H);parchment(g,36,12,888,516);const U={font:UIF,weight:'700',stroke:false};
-  text(g,'Mural de Desafios',W/2,42,28,{stroke:false,color:'#8a3a12'});text(g,medCount()+'/'+medMax()+' medalhas  ·  '+velasAll()+'/15 velas  ·  modo '+modeName(),W/2,70,15,{...U,color:'#5a3a1a'});
+  text(g,'Mural de Desafios',W/2,42,28,{stroke:false,color:'#8a3a12'});text(g,medCount()+'/'+medMax()+' medalhas  ·  '+velasAll()+'/15 velas'+(SAVE.dif?'  ·  dificuldade '+modeName():''),W/2,70,15,{...U,color:'#5a3a1a'});
   text(g,'Toque em um mundo para ver as fases',58,93,12.5,{...U,align:'left',color:'#3a5a2a'});
   const cx=c=>332+c*85;['Fase 1','Voo','Fase 2','Corrida','Mini-chefe','Guardião','Secreta'].forEach((s,i)=>text(g,s,cx(i),93,13,{...U,color:'#8a6a4a'}));
   const RS=menuRects();for(let w=0;w<5;w++){const r=RS[w],y=r.y+r.h/2,Wd=WORLDS[w],on=menu.sel===w,[a,b]=medIn(w);rr(g,r.x,r.y,r.w,r.h,12);g.fillStyle=on?'rgba(240,176,74,0.55)':w%2?'rgba(255,250,235,0.55)':'rgba(236,216,172,0.6)';g.fill();g.lineWidth=on?2.4:1.4;g.strokeStyle=on?INK:'rgba(60,36,14,0.35)';g.stroke();
@@ -3232,7 +3232,7 @@ function drawEvo(g){const m=menu,h=m.h,Hd=HEROES[h],U={font:UIF,weight:'700',str
   rr(g,62,376,210,30,9);g.fillStyle=pt?'#5a9a3a':'#d8c49a';g.fill();ink(g,2);text(g,pt?pt+(pt===1?' ponto para usar':' pontos para usar'):'Nenhum ponto agora',167,392,14.5,{...C,color:pt?'#fff':'#6a4a2a'});drawBrasa(g,120,426,1,T);text(g,SAVE.brasas+' brasas',136,427,15,{...U,color:INK});if(m.msg){m.msg.t-=0.016;if(m.msg.t<=0)m.msg=null;else bubble(g,167,142,[m.msg.text]);}
   wrap(g,'Jogue com '+Hd.name+' para ganhar experiência. Cada nível dá 1 ponto, e cada fruto custa 1 ponto e brasas.',236,'600 12.5px '+UIF).forEach((l,i)=>text(g,l,167,454+i*16,12.5,{...C,weight:'600',color:'#6a4a2a'}));
   text(g,'Árvore d'+HART[h]+' '+Hd.name,330,86,16,{...U,color:'#8a3a12'});const tip=p=>{let b=null;for(const n of N)if(n.p===p)b=n;return b;},lab=EVO.map(e=>{const n=tip(e.id);return[n.x,n.y-(n.uq?33:29),evoName(e,h),'center',n.uq?'#8a3a12':'#6a4a2a'];});drawTree(g,N,{key:'h'+h,st:evoInfo(h),sel:m.pick,base:[628,430],lab});
-  const n=N[m.pick];let B=null;if(n){const e=EVO.find(x=>x.id===n.p),i=evoInfo(h)(n);B={own:i.own,open:i.open,tal:n.uq,ic:i.ic,name:evoName(e,h)+' '+ROM[n.l]+(n.uq?'  ·  só d'+HART[h]+' '+Hd.name:''),desc:evoDesc(e,h),why:n.l>1?'Evolua o nível '+ROM[n.l-1]+' antes':'Abre depois de '+evoName(EVO.find(x=>x.id===N[n.d].p),h)+' I'};}treeBox(g,B);
+  const n=N[m.pick];let B=null;if(n){const e=EVO.find(x=>x.id===n.p),i=evoInfo(h)(n);B={own:i.own,open:i.open,tal:n.uq,ic:i.ic,name:evoName(e,h)+' '+ROM[n.l]+(n.uq?'  ·  só d'+HART[h]+' '+Hd.name:''),desc:evoDesc(e,h),cost:e.cost[n.l-1],pt:1,why:n.l>1?'Evolua o nível '+ROM[n.l-1]+' antes':N[n.d]?'Abre depois de '+evoName(EVO.find(x=>x.id===N[n.d].p),h)+' I':''};}treeBox(g,B);
   m.items.forEach((it,i)=>{const r=m.R[i],on=i===m.sel&&!touchMode;if(it.tab)heroTab(g,r,it.tab,it.tab===h,31+i,evoPts(it.tab));else if(it.cl)drawBtn(g,r,'Fechar',on,15);else if(it.buyN){const c=EVO.find(e=>e.id===n.p).cost[n.l-1];treeBuy(g,r,c,on,SAVE.brasas>=c&&pt>0);}else if(on&&i!==m.pick){g.beginPath();g.arc(N[it.nd].x,N[it.nd].y,27,0,7);g.lineWidth=2;g.strokeStyle='#b8501a';g.stroke();}});}
 // ---------- tiros especiais dos heróis novos
 const SPREADS=[[-0.17,0,0.17],[-0.24,0,0.24],[-0.3,-0.15,0,0.15,0.3]];
@@ -5616,7 +5616,7 @@ function worldIds(w){const Wd=WORLDS[w],k=w+1;return[Wd.stages[0],'f'+k,Wd.stage
 function medIn(w){let a=0,b=0;for(const id of worldIds(w)){const m=SAVE.med[id]||{};for(const[k]of medDefs(id)){b++;if(m[k])a++;}}return[a,b];}
 function slotKey(n){return n===1?'pavio_v1':'pavio_v1_s'+n;}
 function slotRead(n){try{const s=JSON.parse(localStorage.getItem(slotKey(n)));return s&&s.beaten?s:null;}catch(e){return null;}}
-function slotInfo(n){let o=slotRead(n);if(!o)return null;if(n===SLOT)o=SAVE;return{n,med:medCount(o),sp:BKEYS.map(k=>!!o.beaten[k]),velas:Object.keys(o.velas||{}).length,brasas:o.brasas|0,hero:HEROES[o.hero]?o.hero:'pavio',modo:o.hard?'brasa viva':o.easy?'tranquilo':'normal',ts:o.ts||0};}
+function slotInfo(n){let o=slotRead(n);if(!o)return null;if(n===SLOT)o=SAVE;return{n,med:medCount(o),sp:BKEYS.map(k=>!!o.beaten[k]),velas:Object.keys(o.velas||{}).length,brasas:o.brasas|0,hero:HEROES[o.hero]?o.hero:'pavio',modo:o.dif?DIFN[o.dif]:'',ts:o.ts||0};}
 function slotUse(n){SLOT=n;try{localStorage.setItem('pavio_slot',String(n));}catch(e){}
   SAVE=Object.assign({beaten:{},best:{},talked:false,up:{},brasas:0,cleared:{},bestB:{}},slotRead(n)||{});for(const k of['beaten','best','up','cleared','bestB'])if(!SAVE[k]||typeof SAVE[k]!=='object')SAVE[k]={};if(typeof SAVE.brasas!=='number')SAVE.brasas=0;
   const L=STIPS.length;for(const f of SVF)f();STIPS.length=L;HCACHE=null;HKEY='';OW.ok=false;OW.near=null;toast=null;dialog=null;}
@@ -5658,7 +5658,7 @@ function titleMenu(){clearInput();const inf=slotInfo(SLOT);menu={kind:'title',se
 function openSlots(){clearInput();const S=[1,2,3].map(slotInfo),it=[1,2,3].map(n=>({label:()=>'Jogo '+n,fn:()=>{slotUse(n);startGame();}}));it.push({label:()=>'Voltar',fn:titleMenu});menu={kind:'slots',sel:SLOT-1,S,items:it};}
 function openDel(){clearInput();const S=[1,2,3].map(slotInfo),tr=slotTrash(),it=[1,2,3].map(n=>({label:()=>'Jogo '+n,fn:()=>{if(S[n-1])openDelC(n);else sfx('ui');}}));it.push({label:()=>'Voltar',fn:titleMenu});if(tr)it.push({label:()=>'Desfazer: recuperar o Jogo '+tr.n,fn:()=>{slotUndo();openDel();sfx('win');}});menu={kind:'del',sel:3,S,items:it};}
 function openDelC(n){clearInput();menu={kind:'delc',n,inf:slotInfo(n),sel:0,items:[{label:()=>'Não, manter',fn:openDel},{label:()=>'Sim, apagar',fn:()=>{slotDel(n);sfx('die');openDel();}}]};}
-function openCfg(){const pz=state==='paused';clearInput();const it=[];if(!pz||prevState==='lobby')it.push({label:()=>'Testar melhor gráfico',fn:openBench});it.push({label:()=>'Gráficos: '+QNOME[QUAL],fn:()=>{setQual((QUAL+1)%3);}},{label:()=>'Modo: '+modeName(),fn:cycleMode},{label:()=>'Som: '+(muted?'desligado':'ligado'),fn:()=>setMuted(!muted)});
+function openCfg(){const pz=state==='paused';clearInput();const it=[];if(!pz||prevState==='lobby')it.push({label:()=>'Testar melhor gráfico',fn:openBench});it.push({label:()=>'Gráficos: '+QNOME[QUAL],fn:()=>{setQual((QUAL+1)%3);}},...(SAVE.difU?[{label:()=>'Dificuldade: '+modeName(),fn:cycleMode}]:[]),{label:()=>'Som: '+(muted?'desligado':'ligado'),fn:()=>setMuted(!muted)});
   if(touchMode)it.push({label:()=>'Controle: '+(CTL==='joy'?'joystick':'setas'),fn:()=>{CTL=CTL==='joy'?'arrows':'joy';try{localStorage.setItem('pavio_ctl',CTL);}catch(e){}lastUi='';}});
   it.push({label:()=>'Mostrar FPS: '+(SHOWFPS?'sim':'não'),fn:()=>{SHOWFPS=!SHOWFPS;}});if(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)it.push({label:()=>'Tela cheia',fn:goFull});
   it.push({label:()=>'Voltar',fn:pz?pauseMenu:titleMenu});let bt='';try{bt=localStorage.getItem('pavio_bench')||'';}catch(e){}menu={kind:'cfg',sel:0,bt,items:it,back:pz?pauseMenu:null};}
@@ -5709,7 +5709,7 @@ function drawSlot(g,r,s,n,on,del){plank(g,r,on,20+n,true);const cx=r.x+r.w/2,U={
   if(!s){text(g,del?'vazio':'Novo jogo',cx,r.y+r.h/2+30,del?16:20,{...U,color:del?'#a8987c':'#3a5a2a'});if(!del){glow(g,cx,r.y+r.h/2-22,40,'255,190,90',0.3);drawFlame(g,cx,r.y+r.h/2,0.6,T,n);}return;}
   g.fillStyle='rgba(60,30,10,0.18)';g.beginPath();g.ellipse(cx,r.y+138,34,7,0,0,7);g.fill();drawHeroAt(g,cx,r.y+138,s.hero,1,'idle',0,0.72);
   s.sp.forEach((v,i)=>{const x=cx-56+i*28,y=r.y+172;if(v){glow(g,x,y-4,14,'255,170,70',0.5);fyFlm(g,x,y+6,0.6);}else{g.save();g.globalAlpha=0.3;g.translate(x,y-1);g.scale(0.2,0.2);flamePath(g,0);g.fillStyle='#6a4a2a';g.fill();g.restore();}});
-  text(g,s.med+'/'+medMax()+' medalhas  ·  '+s.velas+'/15 velas',cx,r.y+194,13,{...U,color:'#4a2e14'});text(g,s.brasas+' brasas  ·  modo '+s.modo,cx,r.y+214,13,{...U,color:'#4a2e14'});
+  text(g,s.med+'/'+medMax()+' medalhas  ·  '+s.velas+'/15 velas',cx,r.y+194,13,{...U,color:'#4a2e14'});text(g,s.brasas+' brasas'+(s.modo?'  ·  '+s.modo:''),cx,r.y+214,13,{...U,color:'#4a2e14'});
   if(s.ts){const d=new Date(s.ts),p=v=>String(v).padStart(2,'0');text(g,(n===SLOT?'Em uso  ·  ':'Jogado em ')+p(d.getDate())+'/'+p(d.getMonth()+1)+' às '+p(d.getHours())+':'+p(d.getMinutes()),cx,r.y+236,12,{...U,weight:'600',color:'#8a6a4a'});}}
 function menuRects15(){const k=menu.kind,n=menu.items.length;if(k==='chal')return menu.items.map((it,i)=>i<5?{x:52,y:106+i*63,w:856,h:57}:{x:W/2-90,y:474,w:180,h:40});
   if(k==='chalW')return[{x:58,y:474,w:250,h:38},{x:W/2-120,y:474,w:240,h:38},{x:652,y:474,w:250,h:38}];
@@ -5994,10 +5994,10 @@ function drawDeadVela(g){const m=menu,O={font:UIF,weight:'700',sw:5};if(m.lost){
   text(g,'Guardadas no mapa: '+SAVE.brasas+' brasas',W/2,290,15,{...O,weight:'600',sw:4,color:'#f0c070'});}
 // ---- v8.1: pausa nova
 function pauseMenu(){clearInput();const h=SAVE.hero||'pavio',it=[{label:()=>'Continuar',ic:'play',fn:resume}],toMap=f=>()=>{menu=null;state='lobby';f();};
-  if(prevState==='fight'){if(MODE==='stage'||MODE==='boss')it.push({label:()=>'Ver mochila',ic:'bag',sub:()=>SAVE.bag[h].length+' de '+bagCap(h)+' espaços',fn:()=>openBag('stage')});it.push({label:()=>'Configurações',ic:'cfg',sub:()=>'Som, gráficos, controle e dificuldade',fn:openCfg});
+  if(prevState==='fight'){if(MODE==='stage'||MODE==='boss')it.push({label:()=>'Ver mochila',ic:'bag',sub:()=>SAVE.bag[h].length+' de '+bagCap(h)+' espaços',fn:()=>openBag('stage')});it.push({label:()=>'Configurações',ic:'cfg',sub:()=>'Som, gráficos e controle',fn:openCfg});
     it.push({label:()=>'Voltar ao mapa',ic:'map',sub:()=>MODE==='boss'?'Desistir desta luta':stats.brasas?'Você está com '+stats.brasas+' brasas':'Desistir desta tentativa',fn:openQuit});}
   else{it.push({label:()=>'Mochila e equipamento',ic:'bag',sub:()=>SAVE.bag[h].length+' de '+bagCap(h)+' espaços',fn:toMap(openEquip)});it.push({label:()=>'Evolução dos heróis',ic:'evo',sub:()=>{const n=evoPts(h);return HEROES[h].name+' nível '+lvInfo(h).l+(n?'  ·  '+n+(n>1?' pontos para usar':' ponto para usar'):'');},nb:()=>evoPts(h),fn:toMap(()=>openEvo(h))});
-    it.push({label:()=>'Configurações',ic:'cfg',sub:()=>'Som, gráficos, controle e dificuldade',fn:openCfg});it.push({label:()=>'Ver a história',ic:'hist',fn:()=>{menu=null;openStory('pause');}});it.push({label:()=>'Tela inicial',ic:'home',sub:()=>'O jogo fica salvo',fn:()=>{persist();goTo(()=>{state='title';menu=null;dialog=null;titleMenu();});}});}
+    it.push({label:()=>'Configurações',ic:'cfg',sub:()=>'Som, gráficos e controle',fn:openCfg});it.push({label:()=>'Ver a história',ic:'hist',fn:()=>{menu=null;openStory('pause');}});it.push({label:()=>'Tela inicial',ic:'home',sub:()=>'O jogo fica salvo',fn:()=>{persist();goTo(()=>{state='title';menu=null;dialog=null;titleMenu();});}});}
   menu={kind:'pause',items:it,sel:0};}
 function leaveRun(osso){const back=runId(),n=stats.brasas;if(osso){SAVE.osso--;SAVE.brasas+=n;}if(VELA&&VELA.got)SAVE.vela=null;VELA=null;stats.brasas=0;persist();if(osso)sfx('win');menu=null;goTo(()=>{enterLobby(gateX(back));if(osso)toast={text:'O osso virou cinza e guardou suas '+n+' brasas!',t:3.6};});}
 function openQuit(){if(MODE==='boss'||!stats.brasas){leaveRun(false);return;}clearInput();const it=[{label:()=>SAVE.osso?'Usar 1 Osso do Regresso':'Você não tem Osso do Regresso',sub:()=>SAVE.osso?'Volta com as '+stats.brasas+' brasas':'Compre nas lojas ou ache nas fases',ic:'osso',off:!SAVE.osso,fn:()=>{if(SAVE.osso)leaveRun(true);else sfx('lock');}},
@@ -6086,7 +6086,7 @@ function huntGuide(dt){HGT-=dt;if(HGT>0)return;HGT=3.2;let b=null,bd=900;for(con
  const se=drawStageWorldExtras;drawStageWorldExtras=function(g){se(g);drawSealGlow(g);};
  const dc=drawCrate;drawCrate=function(g,f){dc(g,f);if(!f.dead)drawCrateGlow(g,f);};}
 // ---- v8.2: tudo que se paga em brasas custa 10 vezes mais (lascas e óleo não mudam)
-const PRECO=10,COTAPR=350*PRECO,OSSOPR=40*PRECO;
+const PRECO=5,COTAPR=350*PRECO,OSSOPR=40*PRECO;
 const PRECOS=(function(){for(const u of UPG)u.cost=u.cost.map(c=>c*PRECO);for(const e of EVO)e.cost=e.cost.map(c=>c*PRECO);for(const c of WCOST)c[1]*=PRECO;for(const c of SCOST)c[1]*=PRECO;for(const a of ARTS)a.br*=PRECO;for(const k in CUP)CUP[k].cost=CUP[k].cost.map(c=>c*PRECO);return 1;})();
 // ---- v8.3: com as cinco Centelhas o mapa fica sem escuridão (até a quarta, nada muda)
 function owFull(){return sparksGot()>=5;}
@@ -6123,7 +6123,7 @@ function vMax(v,p){return VMD[v.m].max[p]||0;}
 // níveis I a III são peças que passam de um veículo a outro; IV e V (v.s) ficam no veículo e só funcionam com o III instalado
 function vB(v,p){return Math.min(3,(v&&v.p&&v.p[p])|0);}
 function vLv(v,p){const b=vB(v,p);return b===3&&vMax(v,p)>3?3+(v.s|0):b;}
-function vPrice(n){return n.t?(VMD_T(n.t).tr==='trunk'&&VMD_T(n.t).tal[n.t]===VMD_T(n.t).ord[0]?4500:3000):n.l<=3?VPC[n.p][n.l-1]:VTC[n.l-4];}
+function vPrice(n){return n.t?(VMD_T(n.t).tr==='trunk'&&VMD_T(n.t).tal[n.t]===VMD_T(n.t).ord[0]?2250:1500):n.l<=3?VPC[n.p][n.l-1]:VTC[n.l-4];}
 function VMD_T(t){for(const m in VMD)if(VMD[m].tal[t])return VMD[m];return VMD.calh;}
 function vReq(v,t){const p=VMD[v.m].tal[t];return[p,vMax(v,p)];}
 function vTal(v,t){if(!v||!v.t||!v.t[t]||!VMD[v.m].tal[t])return false;const[p,l]=vReq(v,t);return vLv(v,p)>=l;}
@@ -6235,8 +6235,14 @@ function drawTreeRaw(g,N,o){const bx=o.base[0],by=o.base[1],dep=[];g.lineCap='ro
   E.forEach((e,i)=>{if(!e.own)return;const u=0.5,x=(1-u)*(1-u)*e.x0+2*u*(1-u)*e.cx+u*u*e.x1,y=(1-u)*(1-u)*e.y0+2*u*(1-u)*e.cy+u*u*e.y1,sw=Math.sin(T*1.6+i)*0.08;treeLeaf(g,x-3,y,Math.PI+0.5+sw,0.92,i%2?'#c8762a':'#8a9a3a');treeLeaf(g,x+3,y-3,-0.6+sw,0.86,i%2?'#8a9a3a':'#d8923a');});
   N.forEach((n,i)=>{const s=E[i].s,tal=!!(n.t||n.uq);if(o.sel===i)glow(g,n.x,n.y,42,'255,190,70',0.95);g.save();g.translate(n.x,n.y);const z=o.sel===i?1.1+0.03*Math.sin(T*6):1;g.scale(z,z);z6Put(g,treeNode(s.own?'own':s.open?'open':'lock',tal));g.globalAlpha=s.own?1:s.open?0.92:0.45;vIcon(g,s.ic,0,-1,tal?0.98:0.9);g.globalAlpha=1;if(!s.own&&!s.open)drawLockI(g,13,14);else if(n.l)text(g,ROM[n.l],15,14,11.5,{font:UIF,weight:'700',sw:3.4,color:s.own?'#fff2c0':'#f0e2c0'});g.restore();});
   if(o.lab)for(const[x,y,t,a,c]of o.lab)text(g,t,x,y,12,{font:UIF,weight:'700',stroke:false,align:a||'center',color:c||'#6a4a2a'});}
-function treeBox(g,o){const U={font:UIF,weight:'700',stroke:false,align:'left'};rr(g,318,440,612,82,12);g.fillStyle='rgba(255,250,235,0.62)';g.fill();ink(g,1.5);if(!o){text(g,touchMode?'Toque num fruto da árvore para ver. Toque de novo para comprar.':'Escolha um fruto da árvore. Enter compra.',624,481,14,{...U,align:'center',color:'#6a4a2a'});return;}
-  g.save();g.translate(350,481);z6Put(g,treeNode(o.own?'own':o.open?'open':'lock',o.tal));vIcon(g,o.ic,0,-1,0.96);g.restore();text(g,o.name,384,460,17,{...U,color:'#8a3a12'});wrap(g,o.desc,o.own?500:372,'600 13px '+UIF).slice(0,2).forEach((l,i)=>text(g,l,384,481+i*16,13,{...U,weight:'600',color:'#4a2e14'}));if(o.own)text(g,'✓ já é seu',914,460,14,{...U,align:'right',color:'#3a7a2a'});else if(!o.open)wrap(g,o.why,140,'700 12.5px '+UIF).slice(0,3).forEach((l,i,a)=>text(g,l,846,482+(i-(a.length-1)/2)*16,12.5,{...U,align:'center',color:'#a8342a'}));}
+function treeBox(g,o){const U={font:UIF,weight:'700',stroke:false,align:'left'},C={...U,align:'center'};rr(g,318,440,612,82,12);g.fillStyle='rgba(255,250,235,0.62)';g.fill();ink(g,1.5);if(!o){text(g,touchMode?'Toque num fruto da árvore para ver o que ele faz e quanto custa.':'Escolha um fruto da árvore. Enter compra.',624,481,14,{...C,color:'#6a4a2a'});return;}
+  g.save();g.translate(350,481);z6Put(g,treeNode(o.own?'own':o.open?'open':'lock',o.tal));vIcon(g,o.ic,0,-1,0.96);g.restore();text(g,o.name,384,460,17,{...U,color:'#8a3a12'});wrap(g,o.desc,o.own?500:372,'600 13px '+UIF).slice(0,o.own?2:3).forEach((l,i)=>text(g,l,384,480+i*15,13,{...U,weight:'600',color:'#4a2e14'}));
+  if(o.own)text(g,'✓ já é seu',914,460,14,{...U,align:'right',color:'#3a7a2a'});
+  else if(o.open){if(o.pt)text(g,'e 1 ponto',845,514,12,{...C,color:'#6a4a2a'});}
+  else{wrap(g,o.why,150,'700 12.5px '+UIF).slice(0,2).forEach((l,i,a)=>text(g,l,846,470+(i-(a.length-1)/2)*15,12.5,{...C,color:'#a8342a'}));if(o.cost){const s=o.cost+(o.pt?' e 1 ponto':'');g.font='700 14px '+UIF;const w=g.measureText(s).width+20;drawBrasa(g,846-w/2+6,506,0.9,T);text(g,s,846-w/2+20,507,14,{...U,color:'#4a2e14'});}}}
+{const od=openDeath;openDeath=function(){od();if(!BN&&SAVE.dif<2&&SAVE.mort>=SAVE.oferN&&menu)openOferta(menu);};
+ const vb=vNodeBox;vNodeBox=function(k,v,n){const r=vb(k,v,n);r.cost=vPrice(n);return r;};
+ const d14=drawMenu14;drawMenu14=function(g){if(menu.kind==='oferta'){drawOferta(g);return true;}return d14(g);};}
 function treeBuy(g,r,c,on,ok){drawBtn(g,r,'',on,16);drawBrasa(g,r.x+30,r.y+r.h/2,1,T);text(g,String(c),r.x+46,r.y+r.h/2+1,18,{font:UIF,weight:'700',stroke:false,align:'left',color:ok?INK:'#b8342a'});}
 // ---- v8.4: árvore de evolução de cada herói
 const HTRD={pavio:['vida','forca','folego','agil',0,3],ticao:['agil','forca','folego','vida',1,5],gota:['folego','vida','forca','agil',0,8],candeia:['vida','folego','agil','forca',1,12],lume:['forca','folego','vida','agil',1,17],pirilampo:['agil','folego','vida','forca',0,23]};
@@ -6303,10 +6309,10 @@ function drawGarBtn(g){const r=GARB;g.save();g.translate(r.x,r.y);z6Put(g,z6Spr(
  const pm=pauseMenu;pauseMenu=function(){pm();if(prevState!=='fight'){const i=menu.items.findIndex(q=>q.ic==='cfg');menu.items.splice(i,0,{label:()=>'Garagem',ic:'gar',sub:()=>vAll('car').length+' de '+VCAP+' carros  ·  '+vAll('fly').length+' de '+VCAP+' aviões',fn:()=>{menu=null;state='lobby';openGar('car');}});}};
  const pi=pauseIcon;pauseIcon=function(g,k,x,y,s){if(k==='gar'){vIcon(g,'tire',x,y,1.12*s);return;}pi(g,k,x,y,s);};}
 // ---- v8.5: app instalável, atualização, backup e envio do save
-const APPV='8.6',SITE='https://tomarcomp-glitch.github.io/pavio/',ONLINE=location.protocol==='https:'||location.protocol==='http:';
+const APPV='8.7',SITE='https://tomarcomp-glitch.github.io/pavio/',ONLINE=location.protocol==='https:'||location.protocol==='http:';
 let NEWV=null,INSTP=null,NETT=0,NETMSG=null,HOLDSAVE=false,INSTD=false;
 const FONTS=(function(){try{for(const f of['400 20px Rye','500 16px Fredoka','600 16px Fredoka','700 16px Fredoka'])document.fonts.load(f,'Pavio çãé');}catch(e){}return 1;})();
-function infoOf(o,n){return{n,med:medCount(o),sp:BKEYS.map(k=>!!(o.beaten&&o.beaten[k])),velas:Object.keys(o.velas||{}).length,brasas:o.brasas|0,hero:HEROES[o.hero]?o.hero:'pavio',modo:o.hard?'brasa viva':o.easy?'tranquilo':'normal',ts:o.ts||0};}
+function infoOf(o,n){return{n,med:medCount(o),sp:BKEYS.map(k=>!!(o.beaten&&o.beaten[k])),velas:Object.keys(o.velas||{}).length,brasas:o.brasas|0,hero:HEROES[o.hero]?o.hero:'pavio',modo:o.dif?DIFN[o.dif]:'',ts:o.ts||0};}
 function saveBundle(){persist();const b={app:'pavio',v:APPV,t:Date.now(),slot:SLOT,s:{},cfg:{}};for(const n of[1,2,3]){const s=slotRead(n);if(s)b.s[n]=s;}for(const k of['pavio_q','pavio_ctl','pavio_mute'])try{const v=localStorage.getItem(k);if(v!==null)b.cfg[k]=v;}catch(e){}return b;}
 function bundleOk(b){if(!b||typeof b!=='object'||b.app!=='pavio'||!b.s||typeof b.s!=='object')return null;const o={slot:[1,2,3].includes(b.slot)?b.slot:1,s:{},cfg:{},t:+b.t||0};let c=0;for(const n of[1,2,3]){const s=b.s[n];if(s&&typeof s==='object'&&!Array.isArray(s)&&s.beaten&&typeof s.beaten==='object'){o.s[n]=s;c++;}}for(const k of['pavio_q','pavio_ctl','pavio_mute'])if(b.cfg&&typeof b.cfg[k]==='string'&&b.cfg[k].length<12)o.cfg[k]=b.cfg[k];if(!c)return null;if(!o.s[o.slot])o.slot=+Object.keys(o.s)[0];return o;}
 function b64u(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -6436,6 +6442,21 @@ const PYFIX=(function(){Object.assign(SFX,{gale(){noise(0.75,0.34,520,0,0.7,'ban
   for(const k in MINIDEF)if(MINIDEF[k].sub)MINIDEF[k].sub=MINIDEF[k].sub.replace('o último pires','a última pira').replace('o pires','a pira');
   for(let i=0;i<STIPS.length;i++)if(/protege o pires/.test(STIPS[i]))STIPS[i]='No fim de cada fase, um guardião protege a pira. A tela trava até você vencê-lo.';
   STIPS.push('Venceu o guardião? A pira acorda brava. Abaixe perto dela para acalmar e acenda com a chama da sua cabeça.','O vento da pira brava empurra quem está em pé. Abaixado, ele passa por cima.');return 1;})();
+// ---- v8.7: preços pela metade, só Brasa Viva no começo e ajuda oferecida depois de muitas quedas
+const DIFN=['Brasa Viva','Normal','Tranquilo'],DIFQ=100;
+const PRECO2=(function(){const h=c=>Math.round(c/20)*10;for(const k in VMD)VMD[k].price=h(VMD[k].price);for(const k in VPC)VPC[k]=VPC[k].map(h);for(let i=0;i<VTC.length;i++)VTC[i]=h(VTC[i]);return 1;})();
+function setDif(d){SAVE.dif=d;SAVE.hard=d===0;SAVE.easy=d===2;}
+const SAVEFIX87=svf(function(){if(![0,1,2].includes(SAVE.dif))SAVE.dif=0;if(![1,2].includes(SAVE.difU))SAVE.difU=0;SAVE.difU=Math.max(SAVE.difU,SAVE.dif);if(typeof SAVE.mort!=='number'){SAVE.mort=0;for(const k in SAVE.deaths||{})SAVE.mort+=SAVE.deaths[k]|0;}if(!(SAVE.oferN>0))SAVE.oferN=Math.max(DIFQ,SAVE.mort+1);setDif(SAVE.dif);});
+function openOferta(nx){const d=SAVE.dif+1,fim=()=>{SAVE.oferN=SAVE.mort+DIFQ;persist();clearInput();menu=nx;};
+  menu={kind:'oferta',sel:1,y0:392,n:SAVE.mort,d,t0:T,items:[{label:()=>'Aceitar ajuda: '+DIFN[d],fn:()=>{SAVE.difU=Math.max(SAVE.difU|0,d);setDif(d);sfx('heal');fim();}},{label:()=>'Continuar na '+(SAVE.dif?'dificuldade atual':'Brasa Viva'),fn:()=>{sfx('ember');fim();}}]};}
+function drawOferta(g){const m=menu,U={font:UIF,weight:'700',stroke:false},L=(s,y,z,c,w)=>wrap(g,s,w||430,'600 '+z+'px '+UIF).forEach((l,i)=>text(g,l,580,y+i*(z+5),z,{...U,weight:'600',color:c}));
+  g.fillStyle='rgba(8,4,2,0.8)';g.fillRect(0,0,W,H);parchment(g,96,40,768,472);text(g,m.n+' quedas',W/2,84,38,{stroke:false,color:'#8a3a12'});
+  g.save();g.beginPath();g.ellipse(238,322,84,13,0,0,7);g.fillStyle='rgba(60,30,10,0.22)';g.fill();g.restore();glow(g,238,220,120,'255,190,100',0.5);drawHeroAt(g,188,320,SAVE.hero||'pavio',1,'idle',0,1.25);
+  g.save();g.translate(298,324);g.scale(0.82,0.82);g.translate(0,-GROUND);drawBonfire(g,0);g.restore();
+  L('A Brasinha viu cada uma delas e tem uma proposta:',134,16,'#6a4a2a');L('“Cair e levantar tantas vezes é coisa de chama teimosa. Quer que eu amanse um pouco este mundo?”',160,18,'#8a3a12');
+  text(g,'Se aceitar, o jogo passa para '+DIFN[m.d],580,248,16,{...U,color:INK});
+  L(m.d===1?'Inimigos e chefes com menos vida, e 1 Frasco de Brasa a mais em cada fase.':'Inimigos e chefes com 30% menos vida, e pular, rolar e atacar cansam menos.',272,15,'#3a5a2a');L('Em troca, os prêmios em brasas ficam menores e a medalha Brasa Viva não conta.',316,14,'#a8342a');
+  L('Dá para voltar para a Brasa Viva em Configurações, quando quiser.',362,13,'#6a4a2a');drawMenuButtons(g);}
 // ================= GAME STATE =================
 let MODE=null,LV=null,state='title',prevState='lobby',menu=null,trans=null,dialog=null,toast=null,camX=0,near=null;
 let F={phase:'none',t:0,overT:0,result:''},stats={time:0,hits:0,flasks:0,brasas:0};
@@ -6481,7 +6502,7 @@ function resume(){if(state!=='paused')return;state=prevState;menu=null;clearInpu
 function openDeath(){if(MODE!=='boss'){const id=runId(),md=MODE,again=md==='fly'?()=>enterFly(id):md==='race'?()=>enterRace(id):()=>enterStage(id);
     menu={kind:'deadStage',sel:0,y0:372,lost:stats.lost||0,old:stats.old||0,tip:md==='fly'?'Na fase voando, ROLAR faz uma esquiva com invencibilidade e ESPECIAL solta uma bomba que apaga os tiros perto de você.':md==='race'?'Na corrida, pegue as brasas da pista: elas enchem o turbo.':STIPS[Math.random()*STIPS.length|0],items:[{label:()=>'Tentar de novo',fn:()=>{menu=null;goTo(again);}},{label:()=>'Voltar ao mapa',fn:()=>{menu=null;goTo(()=>enterLobby(gateX(id)));}}]};return;}
   const kind=B.kind,bd=BOSSES[kind],tips=bd.tips||TIPS;SAVE.deaths=SAVE.deaths||{};SAVE.deaths[kind]=(SAVE.deaths[kind]||0)+1;persist();
-  let tip=tips[Math.random()*tips.length|0];if(!SAVE.easy&&SAVE.deaths[kind]>=3&&Math.random()<0.6)tip='Na pausa, em Configurações, dá para ligar o Modo Tranquilo: chefes com 30% menos vida.';
+  let tip=tips[Math.random()*tips.length|0];
   menu={kind:'dead',sel:0,y0:340,tip,who:bd.short,pct:Math.max(1,Math.round(B.hp/B.maxHp*100)),
     items:[{label:()=>'Tentar de novo',fn:()=>{menu=null;goTo(()=>enterFight(kind));}},{label:()=>'Voltar ao mapa',fn:()=>{menu=null;goTo(()=>enterLobby(gateX(kind)));}}]};}
 function grade(){const s=100-stats.hits*9-stats.flasks*4-Math.max(0,stats.time-90)*0.35;return s>=92?'A+':s>=80?'A':s>=65?'B':s>=50?'C':'D';}
@@ -6565,7 +6586,7 @@ function hurtPlayer(srcX,nb){if(invuln())return;const p=P;
 function killPlayer(){if(hasLeg('fenix')&&!P.fenix&&state==='fight'&&F.phase!=='over'){P.fenix=true;P.hp=Math.min(P.maxHp,3);P.inv=2.4;P.dead=false;P.state='normal';
     if(P.y>GROUND+20){P.x=P.safeX;P.y=GROUND;P.vy=0;P.vx=0;P.onGround=true;if(MODE==='stage')camX=clamp(P.x-W*0.38,0,LV.len-W);}else P.vy=-420;
     stars(P.x,P.y-50,18,'#ffb040');puffs(P.x,P.y-40,12,'#ffd080',150);for(let i=0;i<16;i++)part({x:P.x+rand(-20,20),y:P.y-rand(20,70),vy:rand(-160,-60),vx:rand(-60,60),life:1,size:rand(2,4),color:'#ff9a3a',type:'ember'});sfx('win');popText('FÊNIX!');return;}
-  P.dead=true;P.deadT=0;P.state='dead';F.phase='over';F.result='lose';F.overT=0;if(MODE==='boss')setB('taunt');song=null;sfx('die');puffs(P.x,Math.min(P.y,H-20)-60,8,'#9a948c',90);}
+  SAVE.mort=(SAVE.mort|0)+1;P.dead=true;P.deadT=0;P.state='dead';F.phase='over';F.result='lose';F.overT=0;if(MODE==='boss')setB('taunt');song=null;sfx('die');puffs(P.x,Math.min(P.y,H-20)-60,8,'#9a948c',90);}
 // ================= BOSS UPDATE =================
 function damageBoss(n,x,y){if(B.st==='dead')return;n=gHitB(n);B.hp-=n;B.flash=0.06;sfx('bossHit');stars(x,y,2);if(B.hp<=0)bossDie();}
 function bossDie(){B.hp=0;setB('dead');F.phase='over';F.result='win';F.overT=0;song=null;shake(18);P.inv=99;

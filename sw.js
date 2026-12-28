@@ -1,5 +1,5 @@
 // Pavio: abre sempre a versão mais nova quando há internet e a última guardada quando não há
-const C='pavio-app',CORE=['./','manifest.webmanifest','icones/icone-192.png','icones/icone-512.png'];
+const C='pavio-app',CORE=['./','manifest.webmanifest','icones/pavio-192.png','icones/pavio-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function page(e){const c=await caches.open(C),old=await c.match('./');

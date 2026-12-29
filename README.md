@@ -28,6 +28,10 @@ O jogo busca a versão mais nova sempre que é aberto com internet. Se uma vers�
 
 O progresso fica só no aparelho. Em **Jogos salvos** há **Fazer backup** e **Restaurar backup**.
 
+## Conta e amigos
+
+A conta é opcional e serve para a lista de amigos, a conversa e os convites para o duelo. A entrada é pelo Google. Os amigos veem o nome de jogador, o herói e se você está online, nunca o e-mail. Em **Amigos → Conta** dá para sair ou apagar tudo.
+
 ## Fontes
 
 Rye e Fredoka, licença SIL Open Font License 1.1.
